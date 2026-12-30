@@ -123,27 +123,27 @@
 <line x1="1019.9" y1="507.8" x2="1185.1" y2="380.6" stroke="#6EA8FE" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="1192.2" y1="504.6" x2="1185.1" y2="380.6" stroke="#6EA8FE" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="1192.2" y1="504.6" x2="1019.9" y2="507.8" stroke="#6EA8FE" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="1159.5" cy="147.2" r="20" fill="url(#halo)"/>
+<circle cx="1159.5" cy="147.2" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="1159.5" cy="147.2" r="4.2" fill="#6EA8FE"/>
-<circle cx="1159.5" cy="147.2" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="827.6" cy="99.8" r="20" fill="url(#halo)"/>
+<circle cx="1159.5" cy="147.2" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="827.6" cy="99.8" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="827.6" cy="99.8" r="4.2" fill="#6EA8FE"/>
-<circle cx="827.6" cy="99.8" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="1058.1" cy="253.1" r="20" fill="url(#halo)"/>
+<circle cx="827.6" cy="99.8" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="1058.1" cy="253.1" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="1058.1" cy="253.1" r="4.2" fill="#6EA8FE"/>
-<circle cx="1058.1" cy="253.1" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="709.6" cy="415.6" r="20" fill="url(#halo)"/>
+<circle cx="1058.1" cy="253.1" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="709.6" cy="415.6" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="709.6" cy="415.6" r="4.2" fill="#6EA8FE"/>
-<circle cx="709.6" cy="415.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="1185.1" cy="380.6" r="20" fill="url(#halo)"/>
+<circle cx="709.6" cy="415.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="1185.1" cy="380.6" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="1185.1" cy="380.6" r="4.2" fill="#6EA8FE"/>
-<circle cx="1185.1" cy="380.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="1019.9" cy="507.8" r="20" fill="url(#halo)"/>
+<circle cx="1185.1" cy="380.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="1019.9" cy="507.8" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="1019.9" cy="507.8" r="4.2" fill="#6EA8FE"/>
-<circle cx="1019.9" cy="507.8" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="1192.2" cy="504.6" r="20" fill="url(#halo)"/>
+<circle cx="1019.9" cy="507.8" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="1192.2" cy="504.6" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="1192.2" cy="504.6" r="4.2" fill="#6EA8FE"/>
-<circle cx="1192.2" cy="504.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
+<circle cx="1192.2" cy="504.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
 <circle cx="713.6" cy="243.0" r="0.6" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="1267.9" cy="462.2" r="0.8" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="986.6" cy="208.7" r="0.9" fill="#7C776E" fill-opacity=".5"/>
@@ -206,9 +206,9 @@
 <circle cx="917.6" cy="29.3" r="0.7" fill="#7C776E" fill-opacity=".5"/>
 <rect width="1280" height="640" fill="url(#fade)"/>
 </g>
-<rect x="72" y="68" width="323" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="72" y="68" width="449" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="89" cy="83" r="4.5" fill="#6EA8FE"/>
-<text x="103" y="88" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  ENGINEERING</text>
+<text x="103" y="88" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  ENGINEERING</text>
 <text x="69" y="279" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="55" font-weight="700" letter-spacing="-1.6" fill="#F6F3EC">Integrations Lead Agent</text>
 <text x="72" y="330" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#B9B4AA">Plan MCP and plugin work and label every claim</text>
 <text x="72" y="368" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#B9B4AA">proven or not</text>
