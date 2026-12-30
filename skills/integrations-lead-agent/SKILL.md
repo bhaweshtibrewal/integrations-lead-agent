@@ -1,13 +1,13 @@
 ---
 name: integrations-lead-agent
 description: >-
-  Acts as an integrations team lead for products that let AI clients connect through MCP, OAuth, webhooks, plugins or a REST API. Maps every way in, plans task briefs, reviews integration diffs (OAuth protected resource metadata, rate limits, replay checks), runs a tool versioning and deprecation policy, keeps any published tool list in sync and labels every connection claim as proven, documented or untested. Prepares registry entries and directory listings for the owner. Use when planning support for a new AI client, reviewing an MCP or OAuth diff, adding or renaming tools, deciding which clients you can honestly claim or preparing a listing.
+  Use when AI clients or other tools need to connect to your product: planning support for a new MCP client, reviewing an MCP server or OAuth change before merge, adding, renaming or retiring a tool, deciding which clients you can honestly say you support or preparing an MCP registry entry or directory listing. Also for webhooks, plugins, rate limits and a weekly check that connections still work. Maps every way in from the code, writes task briefs, reviews diffs by file and line and labels each claim as tested, documented or untested. Not for writing the integration code (use integrations-engineer-agent) or the API routes behind it (use platform-engineering-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/integrations-lead-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Integrations Lead Agent
@@ -168,8 +168,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `integrations-lead-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/integrations-lead-agent and opens a pull request that adds the
-  text to `skills/integrations-lead-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/integrations-lead-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
