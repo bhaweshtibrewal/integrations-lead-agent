@@ -1,7 +1,7 @@
 {
   "name": "integrations-lead-agent",
   "description": "Use when AI clients or other tools need to connect to your product: planning support for a new MCP client, reviewing an MCP server or OAuth change before merge, adding, renaming or retiring a tool, deciding which clients you can honestly say you support or preparing an MCP registry entry or directory listing. Also for webhooks, plugins, rate limits and a weekly check that connections still work. Maps every way in from the code, writes task briefs, reviews diffs by file and line and labels each claim as tested, documented or untested. Not for writing the integration code (use integrations-engineer-agent) or the API routes behind it (use platform-engineering-lead-agent).",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
