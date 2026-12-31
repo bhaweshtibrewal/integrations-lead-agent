@@ -2,6 +2,14 @@
 
 All notable changes to Integrations Lead are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/mcp_probe.py` asks your live MCP server what an AI client asks: old and new protocol, sign-in documents, strange origins, broken requests, tool titles, hints and limits. It uses the network for the one address you name, only lists and never calls a tool. Tests included.
+- New: it compares the tool list with one you saved and names each change that breaks a client.
+- New: `references/what-clients-check.md` with the rule, who asks for it, the fix and the link. Read on 31 December 2026, with the protocol change of July 2026.
+- Changed: a founder alone is the default. The agent tests first, no longer only plans and hands on.
+- Removed: `references/protocol-doors.md`, which only served products with many protocols.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

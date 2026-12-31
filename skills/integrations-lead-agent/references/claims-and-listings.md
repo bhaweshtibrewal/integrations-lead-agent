@@ -25,7 +25,7 @@ named in public until it has evidence.
 ## Preparing a registry entry or directory listing
 
 - [ ] Name, short description and long description match the code's real tools.
-- [ ] Every tool has a title and correct annotations. Directories often reject tools without them.
+- [ ] Every tool has a title and correct annotations. Run `scripts/mcp_probe.py`: the lines marked [Claude] and [OpenAI] are their rules.
 - [ ] Server URL, auth method and discovery endpoint tested from outside your network.
 - [ ] Privacy policy and terms links exist and are current (the owner and legal review the words).
 - [ ] Screenshots or demo show the real product.

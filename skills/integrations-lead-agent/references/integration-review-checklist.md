@@ -1,6 +1,6 @@
 # Integration diff review checklist
 
-Read the diff file. Findings as `file:line, severity, issue, fix`. Severities: Blocker, Major, Minor.
+What the probe cannot see, for reading a change. Run `scripts/mcp_probe.py` first. Findings as `file:line, severity, issue, fix`. Severities: Blocker, Major, Minor.
 
 ## Admission
 - [ ] Nothing executes until the caller's credential is resolved and workspace access is confirmed.
@@ -45,7 +45,7 @@ Read the diff file. Findings as `file:line, severity, issue, fix`. Severities: B
 
 ## Evidence
 - [ ] Tests, type check, build and lint output pasted.
-- [ ] Auth, token and signing changes sent to an independent security reviewer with the diff and code.
+- [ ] Auth, token and signing changes got one independent look.
 
 ## Verdict
-Approve, approve with Minors or send back. One fix round. A second failure goes back to planning.
+Safe to ship, safe with small points open or not yet.

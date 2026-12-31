@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/integrations-lead-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/integrations-lead-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,24 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Integrations Lead Agent** is a free, open-source AI agent skill. It plans MCP, OAuth, plugin and listing work into briefs, reviews integration diffs and labels every connection claim as proven, documented or untested. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**"It does not connect", writes a customer. It works on your desk.** The specification dropped its handshake in July 2026, the
+directories have their own rules and a client gives up without telling you why. The probe asks your live server the same
+questions and says who asks for what:
+
+```text
+$ python3 scripts/mcp_probe.py http://127.0.0.1:8799/mcp --token-env TEST_TOKEN
+  LOOK speaks only the older handshake (2025-11-25): clients that know only 2026-07-28 fail [spec]
+  FAIL code_challenge_methods_supported has no S256: clients must refuse to go on [spec]
+  FAIL a request from a strange web page (Origin) is served, it must get a 403 [spec]
+  FAIL no title: search_orders [Claude]
+  FAIL says read-only, but the name says it writes: delete_order [ours]
+6 FAIL, 4 LOOK, 3 ok.
+```
+
+Shortened. Save the tool list and the next run also names each change that breaks a customer. **It uses the network:** one
+address you name, about 12 small requests, never a tool call. It does not see what a tool does, limits or whether one customer
+sees another's data. To try it, start `sample_server.py` beside it. Run both inside `skills/integrations-lead-agent/`.
 
 <h3>It finds the open doors first</h3>
 
@@ -60,23 +78,16 @@ Each brief ends in something a test can check, so done means done.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The skill walks your agent through leading integration work for products that let AI clients connect through MCP,
-OAuth, webhooks, plugins or a REST API:
+1. **The probe.** Old and new protocol, sign-in documents, strange origins, broken requests, tool titles, hints and limits, on
+   your live server.
+2. **What clients check.** Each rule with who asks for it (the specification, Claude's or OpenAI's directory), the fix and the
+   link. Read on 31 December 2026.
+3. **Tool changes.** The new list against the one you saved: gone, renamed, tightened or no longer read-only.
+4. **Honest claims.** Proven, documented or untested, with the sentence each one allows.
+5. **Reading a change.** A checklist for what no probe sees: accounts kept apart, limits, webhooks and refresh tokens.
+6. **Listings.** Drafts with facts from the code. You submit them.
 
-1. Map every way a client can connect, from the code.
-2. Plan task briefs for an integrations engineer.
-3. Extend tools before adding them and follow a versioning and deprecation policy.
-4. Review each integration diff against a fixed checklist, including OAuth protected resource metadata, rate limits and replay checks.
-5. Send auth and signing changes to an independent security review.
-6. Keep a compatibility table with every claim labelled proven, documented or untested.
-7. Prepare registry entries and directory listings for the owner to submit.
-8. Commission proof runs and run a weekly compatibility check.
-9. **Protocol doors.** One core with thin adapters per protocol, a shared rate-limit bucket and the same audit row
-   whichever door is used.
-10. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/integrations-lead-agent.md`, detects what it
-    can and asks at most 5 questions with defaults (never a secret, never over your edits).
-
-It writes maps, briefs, review notes, a compatibility table and listing drafts. It never publishes on its own.
+It writes reports, repairs and drafts. It never publishes on its own.
 
 </details>
 
@@ -109,29 +120,27 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/integrations-lead-agent.md` (this role's answers). If they are missing it detects what it can from your
-project, asks at most 5 short questions with a default for each and shows what it will save before saving it. Say
-"skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a
-secret (only the name of an environment variable) and never overwrites a line you edited.
+You get a first result from what you paste or point at, before any question. Then the skill reads `.crew/profile.md` (shared
+by every crew member) and `.crew/integrations-lead-agent.md` if they exist, asks at most 3 short questions with defaults and offers to
+save the answers: the address of the live server, the name of the variable with a test token and where the saved tool list is kept. Skip any question, or say "reconfigure" later. No secrets are
+stored, only environment variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/integrations-lead-agent/SKILL.md` plus 5 reference files that load only when a step needs them.
+1. The skill is one folder: `skills/integrations-lead-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and two Python scripts (standard library). The probe uses the network, for the one address you name. No binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- Every connection claim is labelled proven, documented or untested. Never upgrade a label without new evidence.
-- The tool count and list are public claims. Extend an existing tool before adding one.
-- Publishing, creating a public repo, submitting a listing or using a vendor account needs the owner's go.
+- Never invent facts, numbers or quotes. A protocol rule comes with its version and link.
+- Never upgrade a label without a new test: proven, documented or untested.
+- Never change what a tool means in place. Extend an existing tool before adding one.
+- Never print a token, client secret or signing key.
+- Publishing, submitting a listing and using a vendor account wait for the owner's go.
 
 </details>
 
@@ -277,10 +286,9 @@ Installer commands change between versions. If one fails, check it against your 
 
 ```text
 skills/integrations-lead-agent/SKILL.md          the workflow (Agent Skills format)
-skills/integrations-lead-agent/references/claims-and-listings.md   reference
-skills/integrations-lead-agent/references/connection-surface.md   reference
-skills/integrations-lead-agent/references/integration-review-checklist.md   reference
-skills/integrations-lead-agent/references/protocol-doors.md   reference
+skills/integrations-lead-agent/references/       tables, templates and the worked example
+skills/integrations-lead-agent/scripts/          the scripts the skill runs
+tests/                            plain-assert tests (python3 tests/run_all.py)
 AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
@@ -299,6 +307,7 @@ CITATION.cff                      how to cite this repo
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic: the video-study checks (post ids, view counts, captions) are off
 gitleaks detect --source .
+python3 tests/run_all.py   # the tests: standard library only, on 127.0.0.1
 pip install skills-ref && agentskills validate skills/integrations-lead-agent   # the skills-ref package installs agentskills
 ```
 
