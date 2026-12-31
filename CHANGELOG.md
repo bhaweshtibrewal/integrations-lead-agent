@@ -2,6 +2,12 @@
 
 All notable changes to Integrations Lead are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Integrations Lead: know which AI tools your product really works with". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 - Fixed: `mcp_probe.py` could print the test token. A token with a line break inside made the web library quote it in its error. Such a token is refused now, without showing it. If you saw your token in the output of v0.5.0, replace it.

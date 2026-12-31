@@ -1,7 +1,7 @@
 {
   "name": "integrations-lead-agent",
   "description": "Use when AI clients or other tools need to connect to your product: \"my MCP server does not connect\", planning support for a new MCP client, reviewing an MCP server or OAuth change before merge, adding, renaming or retiring a tool, deciding which clients you can honestly say you support or preparing an MCP registry entry or directory listing. Has a probe that asks your live server what an AI client asks (old and new protocol, sign-in documents, strange origins, tool titles and hints) and compares the tool list with the one you saved, so a breaking change shows before a customer writes. Also for webhooks, plugins, rate limits and a weekly check that connections still work. Not for writing the integration code (use integrations-engineer-agent) or the API routes behind it (use backend-engineer-agent).",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
