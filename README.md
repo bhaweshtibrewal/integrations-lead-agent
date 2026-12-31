@@ -19,27 +19,9 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Integrations Lead Agent** is a free, open-source AI agent skill. It plans MCP, OAuth, plugin and listing work into briefs, reviews integration diffs and labels every connection claim as proven, documented or untested. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Integrations Lead Agent** is a free, open-source AI agent skill. It asks your live MCP server what an AI client asks and says what blocks a connection and what to fix first. It reviews changes to the integration and labels every connection claim as proven, documented or untested. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
-
-**"It does not connect", writes a customer. It works on your desk.** The specification dropped its handshake in July 2026, the
-directories have their own rules and a client gives up without telling you why. The probe asks your live server the same
-questions and says who asks for what:
-
-```text
-$ python3 scripts/mcp_probe.py http://127.0.0.1:8799/mcp --token-env TEST_TOKEN
-  LOOK speaks only the older handshake (2025-11-25): clients that know only 2026-07-28 fail [spec]
-  FAIL code_challenge_methods_supported has no S256: clients must refuse to go on [spec]
-  FAIL a request from a strange web page (Origin) is served, it must get a 403 [spec]
-  FAIL no title: search_orders [Claude]
-  FAIL says read-only, but the name says it writes: delete_order [ours]
-6 FAIL, 4 LOOK, 3 ok.
-```
-
-Shortened. Save the tool list and the next run also names each change that breaks a customer. **It uses the network:** one
-address you name, about 12 small requests, never a tool call. It does not see what a tool does, limits or whether one customer
-sees another's data. To try it, start `sample_server.py` beside it. Run both inside `skills/integrations-lead-agent/`.
 
 <h3>It finds the open doors first</h3>
 
@@ -88,6 +70,24 @@ Each brief ends in something a test can check, so done means done.
 6. **Listings.** Drafts with facts from the code. You submit them.
 
 It writes reports, repairs and drafts. It never publishes on its own.
+
+**"It does not connect", writes a customer. It works on your desk.** The specification dropped its handshake in July 2026, the
+directories have their own rules and a client gives up without telling you why. The probe asks your live server the same
+questions and says who asks for what:
+
+```text
+$ python3 scripts/mcp_probe.py http://127.0.0.1:8799/mcp --token-env TEST_TOKEN
+  LOOK speaks only the older handshake (2025-11-25): clients that know only 2026-07-28 fail [spec]
+  FAIL code_challenge_methods_supported has no S256: clients must refuse to go on [spec]
+  FAIL a request from a strange web page (Origin) is served, it must get a 403 [spec]
+  FAIL no title: search_orders [Claude]
+  FAIL says read-only, but the name says it writes: delete_order [ours]
+6 FAIL, 4 LOOK, 3 ok.
+```
+
+Shortened. Save the tool list and the next run also names each change that breaks a customer. **It uses the network:** one
+address you name, about 12 small requests, never a tool call. It does not see what a tool does, limits or whether one customer
+sees another's data. To try it, start `sample_server.py` beside it. Run both inside `skills/integrations-lead-agent/`.
 
 </details>
 
@@ -208,7 +208,7 @@ mkdir -p ~/.agents/skills && cp -R integrations-lead-agent/skills/integrations-l
 
 ### What is Integrations Lead Agent?
 
-Integrations Lead Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It plans MCP, OAuth, plugin and listing work into briefs, reviews integration diffs and labels every connection claim as proven, documented or untested.
+Integrations Lead Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It asks your live MCP server what an AI client asks and says what blocks a connection and what to fix first. It reviews changes to the integration and labels every connection claim as proven, documented or untested.
 
 ### Is Integrations Lead Agent a Claude skill?
 
