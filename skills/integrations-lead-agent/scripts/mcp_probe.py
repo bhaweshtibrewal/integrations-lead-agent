@@ -7,7 +7,8 @@
 
 This script uses the network. It talks to the ONE address you name and reads the sign-in documents that address points to.
 It lists tools and never calls one. About 12 small requests. Use it on your own server only. The token is read from the
-environment variable you name, sent only to your address and never printed. Redirects are not followed.
+environment variable you name, sent only to your address and never printed. Redirects are not followed. A sign-in address on
+this machine or in a private network is only read when the address you typed is there too.
 
 Each line ends with who asks for it: [spec] the MCP specification of 2026-07-28, [Claude] and [OpenAI] their directory rules,
 [ours] a rule of thumb. FAIL breaks a must, LOOK is a judgement. Standard library only.
@@ -16,13 +17,16 @@ Exit codes: 0 no FAIL, 1 at least one FAIL or a breaking change, 2 nothing was c
 from __future__ import annotations
 
 import argparse
+import http.client
 import ipaddress
 import json
 import os
 import pathlib
 import re
+import socket
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,6 +36,12 @@ CAP = 2_000_000
 META = {"io.modelcontextprotocol/protocolVersion": NEW, "io.modelcontextprotocol/clientInfo": {"name": "mcp-probe", "version": "1"},
         "io.modelcontextprotocol/clientCapabilities": {}}
 WRITES = re.compile(r"^(?:delete|remove|create|update|send|write|set|add|cancel|post|publish|pay|refund|archive|invite)(?:[_\-. ]|[A-Z]|$)")
+
+
+def clean(text, most=80):
+    """Text from a server or a file on the screen: no control codes, no line breaks, no invisible characters, not endless."""
+    text = "".join(c for c in str(text)[:most * 4] if unicodedata.category(c) not in ("Cc", "Cf", "Cs", "Zl", "Zp"))
+    return text if len(text) <= most else text[:most] + "..."
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -57,7 +67,7 @@ class Answer:
                         self.json = msg
             else:
                 self.json = json.loads(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             pass
         self.html = self.kind == "text/html" or text.lstrip()[:15].lower().startswith(("<!doctype", "<html"))
 
@@ -85,18 +95,23 @@ def ask(url, body=None, headers=None, timeout=15.0):
         except urllib.error.HTTPError as e:
             r = e
         with r:
-            buf = b""
-            # an open stream may never end: stop at the first full answer
-            while len(buf) < CAP:
-                chunk = r.readline() if "event-stream" in (r.headers.get("Content-Type") or "") else r.read(CAP - len(buf))
+            stream = "event-stream" in (r.headers.get("Content-Type") or "")
+            buf, size, rest = [], 0, b""
+            # an open stream may never end: stop at the first full answer, at the size limit or when the time is up
+            while size < CAP and time.monotonic() - t < 2 * timeout:
+                chunk = r.read1(min(65536, CAP - size))
                 if not chunk:
                     break
-                buf += chunk
-                if chunk in (b"\n", b"\r\n") and (b'"result"' in buf or b'"error"' in buf):
-                    break
+                buf.append(chunk)
+                size += len(chunk)
+                if stream:
+                    *blocks, rest = re.split(rb"\r?\n\r?\n", rest + chunk)
+                    if any(b'"result"' in x or b'"error"' in x for x in blocks):
+                        break
+            buf = b"".join(buf)
             return Answer(r.status if hasattr(r, "status") else r.code, r.headers, buf, time.monotonic() - t)
-    except (OSError, ValueError) as e:
-        return Answer(0, None, b"", time.monotonic() - t, f"no answer ({getattr(e, 'reason', e)})")
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        return Answer(0, None, b"", time.monotonic() - t, f"no answer ({clean(getattr(e, 'reason', e)) or type(e).__name__})")
 
 
 def local(host):
@@ -106,17 +121,30 @@ def local(host):
         return host == "localhost" or host.endswith(".localhost")
 
 
+def nearness(host):
+    """2 for this machine, 1 for a private network, 0 for the open internet. Also when a public-looking name points there."""
+    if local(host):
+        return 2
+    try:
+        found = [ipaddress.ip_address(a[4][0].split("%")[0]) for a in socket.getaddrinfo(host, None)]
+    except (OSError, ValueError):
+        return 0  # no such name: the request itself will say so
+    found = [getattr(a, "ipv4_mapped", None) or a for a in found]
+    return max((2 if a.is_loopback or a.is_unspecified else 0 if a.is_global else 1 for a in found), default=0)
+
+
 class Probe:
     def __init__(self, url, token, timeout, out=print):
         self.url, self.token, self.timeout, self.out = url, token, timeout, out
         self.fails = self.looks = self.oks = 0
         self.session, self.agreed = None, OLD
+        self.part = ""  # why the tool list is not whole
 
     def say(self, state, text, who=""):
         self.fails += state == "FAIL"
         self.looks += state == "LOOK"
         self.oks += state == "ok"
-        self.out(f"  {state:<5}{text}" + (f" [{who}]" if who else ""))
+        self.out(f"  {state:<5}{clean(text, 700)}" + (f" [{who}]" if who else ""))
 
     def post(self, method, params=None, new=True, auth=True, extra=None, raw=None, note=False):
         h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
@@ -138,21 +166,27 @@ class Probe:
     def hello_old(self, auth=True):
         a = self.post("initialize", {"protocolVersion": OLD, "capabilities": {}, "clientInfo": META["io.modelcontextprotocol/clientInfo"]}, new=False, auth=auth)
         if a.result:
-            self.agreed = str(a.result.get("protocolVersion", OLD))
+            said = str(a.result.get("protocolVersion", OLD))
+            self.agreed = said if re.fullmatch(r"[\w.\-]{1,40}", said, re.A) else OLD
             self.session = a.headers.get("Mcp-Session-Id")
             self.post("notifications/initialized", new=False, auth=auth, note=True)
         return a
 
     def pages(self, new):
         tools, cursor, last = [], None, None
-        for _ in range(20):
+        self.part = ""
+        for page in range(1, 21):
             last = self.post("tools/list", {"cursor": cursor} if cursor else {}, new=new)
             if not last.result or not isinstance(last.result.get("tools"), list):
+                if page > 1:
+                    self.part = f"page {page} of the list failed ({last.short()})"
                 return (tools or None), last
             tools += [t for t in last.result["tools"] if isinstance(t, dict)]
             cursor = last.result.get("nextCursor")
             if not cursor:
                 break
+        else:
+            self.part = "the list has more than 20 pages"
         return tools, last
 
     # ---- sign-in
@@ -175,7 +209,7 @@ class Probe:
         doc = where = None
         for where in dict.fromkeys(places):
             if urllib.parse.urlsplit(where).netloc != p.netloc:
-                self.say("LOOK", f"resource_metadata points to another host ({urllib.parse.urlsplit(where).netloc}): not read")
+                self.say("LOOK", f"resource_metadata points to another host ({clean(urllib.parse.urlsplit(where).netloc)}): not read")
                 continue
             a = ask(where, timeout=self.timeout)
             if a.status == 200 and isinstance(a.json, dict):
@@ -185,7 +219,7 @@ class Probe:
             self.say("FAIL", "no protected resource document found: sign-in cannot start. Fine only if you hand out keys by hand", "spec")
             return
         if str(doc.get("resource", "")).rstrip("/") not in (self.url.rstrip("/"), root):
-            self.say("FAIL", f"the document is for {str(doc.get('resource'))[:80]!r}, not for this address: clients drop it", "spec")
+            self.say("FAIL", f"the document is for {clean(doc.get('resource'))!r}, not for this address: clients drop it", "spec")
         servers = doc.get("authorization_servers")
         if not isinstance(servers, list) or not servers:
             self.say("FAIL", "the document names no authorization_servers", "spec")
@@ -195,6 +229,9 @@ class Probe:
         q = urllib.parse.urlsplit(issuer)
         if q.scheme != "https" and not local(q.hostname or ""):
             self.say("FAIL", "the sign-in server is not https", "spec")
+            return
+        if nearness(q.hostname or "") > nearness(p.hostname):
+            self.say("FAIL", f"the sign-in server {clean(q.netloc)} is on this machine or in a private network: not read, and no client outside can reach it", "spec")
             return
         base, path = f"{q.scheme}://{q.netloc}", q.path.rstrip("/")
         tries = [base + "/.well-known/oauth-authorization-server" + path, base + "/.well-known/openid-configuration" + path]
@@ -218,37 +255,40 @@ class Probe:
             self.say("LOOK", "no way for a new client to introduce itself: each one needs an id from you by hand", "spec")
 
     # ---- tools
-    def tools(self, tools, again):
+    def tools(self, tools, again, part=""):
         self.out(f"Tools ({len(tools)})")
+        if part:
+            self.say("LOOK", f"NOT CHECKED: {part}. This is not the whole list", "ours")
         if not tools:
             self.say("LOOK", "the list is empty for this caller", "ours")
             return
         names = [str(t.get("name", "")) for t in tools]
+        shown = {n: clean(n) if re.fullmatch(r"[\w.\-]{1,80}", n, re.A) else repr(clean(n)) for n in names}
 
         def check(bad, state, text, who):
             if bad:
-                self.say(state, f"{text}: {', '.join(bad[:6])}" + (f" and {len(bad) - 6} more" if len(bad) > 6 else ""), who)
+                self.say(state, f"{text}: {', '.join(shown.get(n, n) for n in bad[:6])}" + (f" and {len(bad) - 6} more" if len(bad) > 6 else ""), who)
             return not bad
-        clean = check(sorted({n for n in names if names.count(n) > 1}), "FAIL", "same name twice", "spec")
-        clean &= check([n for n in names if len(n) > 64], "FAIL", "name over 64 characters", "Claude")
-        clean &= check([repr(n) for n in names if not re.fullmatch(r"[A-Za-z0-9_.\-]{1,128}", n)], "LOOK", "characters outside A-Z a-z 0-9 _ - . in the name", "spec")
+        good = check(sorted({n for n in names if names.count(n) > 1}), "FAIL", "same name twice", "spec")
+        good &= check([n for n in names if len(n) > 64], "FAIL", "name over 64 characters", "Claude")
+        good &= check([n for n in names if not re.fullmatch(r"[A-Za-z0-9_.\-]{1,128}", n)], "LOOK", "characters outside A-Z a-z 0-9 _ - . in the name", "spec")
         note = {n: (t.get("annotations") if isinstance(t.get("annotations"), dict) else {}) for n, t in zip(names, tools)}
-        clean &= check([n for n, t in zip(names, tools) if not (t.get("title") or note[n].get("title"))], "FAIL", "no title", "Claude")
-        clean &= check([n for n in names if note[n].get("readOnlyHint") is not True and note[n].get("destructiveHint") is not True], "FAIL",
+        good &= check([n for n, t in zip(names, tools) if not (t.get("title") or note[n].get("title"))], "FAIL", "no title", "Claude")
+        good &= check([n for n in names if note[n].get("readOnlyHint") is not True and note[n].get("destructiveHint") is not True], "FAIL",
                        "neither readOnlyHint: true nor destructiveHint: true", "Claude")
-        clean &= check([n for n in names if not all(isinstance(note[n].get(h), bool) for h in ("readOnlyHint", "destructiveHint", "openWorldHint"))], "FAIL",
+        good &= check([n for n in names if not all(isinstance(note[n].get(h), bool) for h in ("readOnlyHint", "destructiveHint", "openWorldHint"))], "FAIL",
                        "readOnlyHint, destructiveHint and openWorldHint are not all set to true or false", "OpenAI")
-        clean &= check([n for n in names if note[n].get("readOnlyHint") is True and WRITES.match(n)], "FAIL", "says read-only, but the name says it writes", "ours")
-        clean &= check([n for n, t in zip(names, tools) if not str(t.get("description") or "").strip()], "FAIL", "no description, the model has to guess", "ours")
-        clean &= check([n for n, t in zip(names, tools) if not isinstance(t.get("inputSchema"), dict)], "FAIL", "inputSchema is not an object", "spec")
-        free = [f"{n}.{k}" for n, t in zip(names, tools) if isinstance(t.get("inputSchema"), dict)
+        good &= check([n for n in names if note[n].get("readOnlyHint") is True and WRITES.match(n)], "FAIL", "says read-only, but the name says it writes", "ours")
+        good &= check([n for n, t in zip(names, tools) if not str(t.get("description") or "").strip()], "FAIL", "no description, the model has to guess", "ours")
+        good &= check([n for n, t in zip(names, tools) if not isinstance(t.get("inputSchema"), dict)], "FAIL", "inputSchema is not an object", "spec")
+        free = [f"{shown[n]}.{clean(k)}" for n, t in zip(names, tools) if isinstance(t.get("inputSchema"), dict)
                 for k, v in (t["inputSchema"].get("properties") or {}).items() if isinstance(v, dict) and v.get("type") == "string"
                 and not any(x in v for x in ("maxLength", "enum", "const", "format", "pattern"))]
-        clean &= check(free, "LOOK", "text input with no maxLength", "ours")
+        good &= check(free, "LOOK", "text input with no maxLength", "ours")
         if again is not None and [t.get("name") for t in again] != names:
-            clean = False
+            good = False
             self.say("LOOK", "the order changed between two calls: clients cannot cache the list", "spec")
-        if clean:
+        if good:
             self.say("ok", "names, titles, hints and inputs are in order")
         size = len(json.dumps(tools))
         self.out(f"       The list is {size:,} characters, roughly {size // 4:,} tokens in each chat (4 characters a token is a rule of thumb).")
@@ -303,9 +343,13 @@ def main(argv=None) -> int:
         if p.scheme == "http" and not local(p.hostname):
             raise ValueError("http is only for this machine, use https")
         token = os.environ.get(args.token_env, "").strip() if args.token_env else ""
+        before = None
+        if args.token_env and not re.fullmatch(r"\w+", args.token_env):  # not repeated here: somebody may have put the token itself there
+            raise ValueError("--token-env needs the NAME of an environment variable, not the token itself")
         if args.token_env and not token:
             raise ValueError(f"the environment variable {args.token_env} is empty or not set")
-        before = None
+        if not re.fullmatch(r"[!-~]*", token):
+            raise ValueError(f"the token in {args.token_env} holds a line break, a space or another character that no token may hold. It must be one line")
         if args.against:
             before = json.loads(pathlib.Path(args.against).read_text(encoding="utf-8-sig"))
             before = before.get("tools") if isinstance(before, dict) else before
@@ -319,10 +363,11 @@ def main(argv=None) -> int:
     pr = Probe(args.url, token, args.timeout)
     bare = pr.post("tools/list", auth=False)
     if not bare.status:
-        print(f"NOT CHECKED: {args.url} gave {bare.error}")
+        print(f"NOT CHECKED: {args.url} gave {clean(bare.error, 200)}")
         return 2
     print(f"{args.url}" + ("  with a token" if token else "  without a token"))
     found, last = pr.pages(True)
+    part = pr.part
     new_ok = found is not None or last.code in (-32022, -32020)
     hello = pr.hello_old()
     old_ok = hello.result is not None
@@ -335,6 +380,7 @@ def main(argv=None) -> int:
     elif old_ok:
         pr.say("LOOK", f"speaks only the older handshake ({pr.agreed}): clients that know only {NEW} fail", "spec")
         found, last = pr.pages(False)
+        part = pr.part
     elif blocked:
         pr.say("LOOK", "cannot tell without a valid token" if not token else "the token was refused, tools not checked", "ours")
     else:
@@ -368,7 +414,7 @@ def main(argv=None) -> int:
             else:
                 pr.say("FAIL", f"a header that does not match the body gets {mixed.short()}, it must get a 400", "spec")
         again, _ = pr.pages(new_ok)
-        pr.tools(found, again)
+        pr.tools(found, again, part)
         if last.seconds > 2:
             pr.say("LOOK", f"the tool list took {last.seconds:.1f} seconds", "ours")
     else:
@@ -376,20 +422,22 @@ def main(argv=None) -> int:
     broke = 0
     if before is not None:
         print(f"Changes since {args.against}")
-        if found is None:
-            print("  NOT CHECKED")
+        if found is None or part:
+            print("  NOT CHECKED" + (f": {part}. A tool that is missing here may still exist" if part else ""))
         else:
             diff = changes(before, found)
             broke = sum(b for b, _ in diff)
             for b, text in diff:
-                print(f"  {'BREAKS' if b else 'fine':<7}{text}")
+                print(f"  {'BREAKS' if b else 'fine':<7}{clean(text, 300)}")
             if not diff:
                 print("  none")
-    if args.save and found:
+    if args.save and part:
+        print(f"Not saved: {part}")
+    elif args.save and found:
         with open(args.save, "x", encoding="utf-8") as f:
             json.dump({"tools": found}, f, indent=1, ensure_ascii=False)
         print(f"Saved {len(found)} tools to {args.save}")
-    print(f"\n{pr.fails} FAIL, {pr.looks} LOOK, {pr.oks} ok" + (f", {broke} breaking change{'' if broke == 1 else 's'}" if before is not None and found is not None else "")
+    print(f"\n{pr.fails} FAIL, {pr.looks} LOOK, {pr.oks} ok" + (f", {broke} breaking change{'' if broke == 1 else 's'}" if before is not None and found is not None and not part else "")
           + ". Not seen: what a tool does when it is called, rate limits and whether one customer sees another's data.")
     return 1 if pr.fails or broke else 0
 
