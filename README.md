@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Integrations Lead Agent: Plan MCP and plugin work and label every claim proven or not. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Integrations Lead Agent: Find out why an AI client cannot connect to your server and what to fix first. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Integrations Lead Agent: AI agent skill for Claude, ChatGPT and Gemini
 
-<h3>The integrations lead that only says "works with" when there is proof.</h3>
+<h3>Find out why an AI client cannot connect to your server and what to fix first.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: three AI clients with different evidence, then the only words the company may publish." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: four lines of the probe on an invented server, then what the founder repairs first and the clean second run." width="100%"></picture></p>
 
 </div>
 
@@ -23,11 +23,11 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>It finds the open doors first</h3>
+<h3>"Works with" only after a test</h3>
 
-<img align="right" src="assets/row-1.svg" alt="It finds the open doors first: quoted from the worked example" width="470">
+<img align="right" src="assets/row-1.svg" alt='"Works with" only after a test: quoted from the worked example' width="470">
 
-Before any plan, it lists each way into your product and what is wrong with it.
+Each client gets the label its evidence allows, and the public words follow the label.
 
 <br clear="all">
 
@@ -55,7 +55,7 @@ Each brief ends in something a test can check, so done means done.
 
 <br clear="all">
 
-**What it won't do:** writing the integration code (use the [Integrations Engineer Agent](https://github.com/bhaweshtibrewal/integrations-engineer-agent)) or the API routes behind it (use the [Platform Engineering Lead Agent](https://github.com/bhaweshtibrewal/platform-engineering-lead-agent)).
+**What it won't do:** writing the integration code (use the [Integrations Engineer Agent](https://github.com/bhaweshtibrewal/integrations-engineer-agent)) or the API routes behind it (use the [Backend Engineer Agent](https://github.com/bhaweshtibrewal/backend-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
