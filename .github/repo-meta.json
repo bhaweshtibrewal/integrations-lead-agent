@@ -1,5 +1,5 @@
 {
-  "description": "Integrations Lead Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It maps every way AI clients connect (MCP, OAuth, webhooks, plugins, REST), plans task briefs, reviews integration diffs and labels every connection claim as proven, documented or untested. Apache-2.0.",
+  "description": "Integrations Lead Agent: a free, open-source AI agent skill for any AI assistant or agent. It maps every way AI clients connect (MCP, OAuth, webhooks, plugins, REST), plans task briefs, reviews integration diffs and labels every connection claim as proven, documented or untested. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/integrations-lead-agent/",
   "topics": [
     "model-context-protocol",
@@ -12,16 +12,13 @@
     "code-review",
     "developer-tools",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "open-source",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
